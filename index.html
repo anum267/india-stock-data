@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>India Stock Watchlist</title>
+<meta name="description" content="Long-term screen of NSE-listed companies: quality, growth and valuation scores from Screener.in financials and NSE closing prices.">
+<style>
+  :root {
+    --bg: #fbfaf8; --panel: #ffffff; --fg: #1d1c1a; --muted: #6b6862; --line: #e6e3dd; --soft: #f3f1ec;
+    --ok: #1f7a4d; --warn: #a15c07; --bad: #b42318; --accent: #2f5fd0; --bar: #3f6fd8; --bar2: #9db4ea;
+    --radius: 10px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --panel: #1f1f1d; --fg: #ecebe8; --muted: #a19e97; --line: #34332f; --soft: #262624;
+      --ok: #4cc38a; --warn: #f0a742; --bad: #f97066; --accent: #8fb0ff; --bar: #6f95ef; --bar2: #3c5590; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font); }
+  a { color: var(--accent); }
+  header { padding: 20px 20px 8px; max-width: 1280px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 0 20px 40px; }
+  nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 12px 0 16px; }
+  nav.tabs button { all: unset; cursor: pointer; padding: 8px 14px; color: var(--muted); border-bottom: 2px solid transparent; font-weight: 500; }
+  nav.tabs button[aria-selected=true] { color: var(--fg); border-bottom-color: var(--fg); }
+  nav.tabs button:focus-visible { outline: 2px solid var(--accent); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 13px; }
+  .controls input, .controls select { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); }
+  .controls input[type=search] { min-width: 220px; flex: 1 1 220px; max-width: 360px; }
+  .count { color: var(--muted); margin-left: auto; }
+  .tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  th { position: sticky; top: 0; background: var(--panel); font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; }
+  th:first-child, td:first-child, th.l, td.l { text-align: left; }
+  td.name { font-weight: 600; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+  td.name small { display: block; font-weight: 400; color: var(--muted); }
+  tbody tr { cursor: pointer; } tbody tr:hover td { background: var(--soft); }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; font-size: 12px; font-weight: 500; }
+  .v-Shortlist { color: var(--ok); } .v-Watch { color: var(--warn); } .v-Pass { color: var(--muted); } .v-Notscored { color: var(--muted); border-style: dashed; }
+  .pos { color: var(--ok); } .neg { color: var(--bad); } .muted { color: var(--muted); }
+  .score { display: inline-flex; align-items: center; gap: 6px; }
+  .score i { display: inline-block; width: 44px; height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; }
+  .score i b { display: block; height: 100%; background: currentColor; }
+  .hide-sm { } @media (max-width: 760px) { .hide-sm { display: none; } }
+  .more { text-align: center; padding: 12px; }
+  .more button, .btn { font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); cursor: pointer; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .co-head { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; margin-bottom: 12px; }
+  .co-head h2 { margin: 0; font-size: 22px; }
+  .co-head .px { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .brief { border-left: 4px solid var(--muted); }
+  .brief.t-go { border-left-color: var(--ok); } .brief.t-wait { border-left-color: var(--warn); } .brief.t-stop { border-left-color: var(--bad); }
+  .brief h3 { margin: 0 0 4px; font-size: 17px; } .brief p { margin: 0 0 10px; color: var(--muted); }
+  .brief .cols { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .brief h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .brief ul { margin: 0; padding-left: 18px; font-size: 13.5px; display: grid; gap: 4px; }
+  .good li::marker { color: var(--ok); } .badl li::marker { color: var(--bad); }
+  .kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px 14px; font-size: 13px; }
+  .kv div span { display: block; color: var(--muted); font-size: 12px; } .kv div b { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .chart h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; } .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart .lab { font-size: 10px; fill: var(--muted); } .chart .val { font-size: 10px; fill: var(--fg); }
+  .range { position: relative; height: 6px; background: var(--soft); border-radius: 3px; margin: 6px 0 2px; }
+  .range b { position: absolute; top: -3px; width: 2px; height: 12px; background: var(--fg); }
+  .note { font-size: 12px; color: var(--muted); margin-top: 18px; }
+  .loading { padding: 40px; text-align: center; color: var(--muted); }
+  .err { padding: 16px; color: var(--bad); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>India Stock Watchlist</h1>
+  <p id="fresh">Loading…</p>
+</header>
+<main>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="picks" aria-selected="true">Top picks</button>
+    <button role="tab" data-tab="all" aria-selected="false">All companies</button>
+    <button role="tab" data-tab="co" aria-selected="false">Company</button>
+  </nav>
+
+  <section id="tab-list">
+    <p id="picks-note" class="muted" style="margin:0 0 10px;font-size:13px">The 30 highest-scoring companies with a Shortlist score, no serious warning, at least ₹500 Cr market cap and at most 4 per industry. A starting point for research, not a buy list.</p>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Search company or symbol" aria-label="Search">
+      <select id="ind" aria-label="Industry"><option value="">All industries</option></select>
+      <select id="ver" aria-label="Verdict">
+        <option value="">Every verdict</option><option>Shortlist</option><option>Watch</option><option>Pass</option><option value="Not scored">Not scored</option>
+      </select>
+      <select id="cap" aria-label="Market cap">
+        <option value="0">Any size</option><option value="500">≥ ₹500 Cr</option><option value="5000">≥ ₹5,000 Cr</option><option value="20000">≥ ₹20,000 Cr</option><option value="100000">≥ ₹1 lakh Cr</option>
+      </select>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th data-k="name" class="l">Company</th>
+          <th data-k="verdict" class="l">Verdict</th>
+          <th data-k="total">Score</th>
+          <th data-k="quality" class="hide-sm">Quality</th>
+          <th data-k="growth" class="hide-sm">Growth</th>
+          <th data-k="valuation" class="hide-sm">Value</th>
+          <th data-k="price">Price ₹</th>
+          <th data-k="mcap_cr" class="hide-sm">Mcap ₹ Cr</th>
+          <th data-k="pe">P/E</th>
+          <th data-k="roce" class="hide-sm">ROCE</th>
+          <th data-k="sales5" class="hide-sm">Sales 5y</th>
+          <th data-k="profit5" class="hide-sm">Profit 5y</th>
+          <th data-k="drawdown" class="hide-sm">From high</th>
+        </tr></thead>
+        <tbody id="rows"><tr><td colspan="13" class="loading">Loading companies…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="more" id="more" hidden><button type="button">Show more</button></div>
+  </section>
+
+  <section id="tab-co" hidden>
+    <div class="controls">
+      <input type="search" id="coq" list="conames" placeholder="Find a company" aria-label="Find a company">
+      <datalist id="conames"></datalist>
+      <button class="btn" type="button" id="back">← Back to list</button>
+    </div>
+    <div id="co"></div>
+  </section>
+
+  <p class="note">Financials from Screener.in (consolidated or standalone, whichever is current), refreshed after each results season; prices are NSE closing prices, updated each trading evening.
+    Scores: 40% quality (ROCE, debt, cash conversion, promoter selling), 30% growth (5- and 3-year sales and profit), 30% valuation (P/E against the industry median and against 3-year profit growth).
+    Banks, NBFCs, insurers and brokers are not scored, as these ratios do not suit them. For research only, not investment advice.</p>
+</main>
+
+<script>
+const SB = 'https://efovxekyffjfeumjvfof.supabase.co';
+const KEY = 'sb_publishable_dMqkLHidn4taN54ouhpWnA_OjqCFd6N';
+const H = { apikey: KEY };
+const $ = (s) => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); } kids.forEach((c) => c != null && e.append(c)); return e; };
+const num = (v) => (v === null || v === undefined || v === '' || isNaN(Number(v)) ? null : Number(v));
+const fmt = (v, d = 0) => (v === null ? '—' : Number(v).toLocaleString('en-IN', { maximumFractionDigits: d, minimumFractionDigits: d }));
+const pct = (v, d = 0) => (v === null ? '—' : (v * 100).toFixed(d) + '%');
+const spct = (v, d = 0) => (v === null ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(d) + '%');
+const rs = (v) => (v === null ? '—' : '₹' + fmt(v, v < 100 ? 2 : 0));
+
+let ALL = [], VIEW = [], shown = 60, sortK = 'total', sortDir = -1, tab = 'picks';
+const BAD = /Weak cash|Promoter selling|Receivables|Margin squeeze/;
+
+function enrich(r) {
+  const n = {};
+  for (const [k, v] of Object.entries(r)) n[k] = ['symbol', 'name', 'industry', 'basis', 'latest_quarter', 'read_on', 'price_date', 'q_labels', 'q_sales', 'q_opm', 'q_pat', 'is_fin'].includes(k) ? v : num(v);
+  const w = [];
+  if (n.eq_growth5 !== null && n.eq_growth5 > 0.05) w.push('Equity capital up ' + Math.round(n.eq_growth5 * 100) + '% in 5 years: check for a bonus issue or new shares');
+  if (n.debtor_now !== null && n.debtor_3y !== null && n.debtor_now - n.debtor_3y >= 20) w.push('Receivables stretching: debtor days ' + n.debtor_3y + ' → ' + n.debtor_now);
+  if (n.cfo_pat !== null && n.cfo_pat < 0.6) w.push('Weak cash conversion: 5-year operating cash ' + n.cfo_pat.toFixed(2) + '× profit');
+  if (n.promoter_chg !== null && n.promoter_chg < -1) w.push('Promoter selling: ' + n.promoter_chg.toFixed(2) + ' points in a year');
+  if (n.opm0 !== null && n.opm_prev3 !== null && n.opm0 < n.opm_prev3 - 3) w.push('Margin squeeze: operating margin ' + n.opm0 + '% vs ' + n.opm_prev3 + '% before');
+  n.watch = w;
+  n.verdict = n.is_fin ? 'Not scored' : n.total === null ? 'Not scored' : n.total >= 70 ? 'Shortlist' : n.total >= 50 ? 'Watch' : 'Pass';
+  return n;
+}
+
+async function loadAll() {
+  const cols = '*';
+  let out = [], from = 0;
+  for (;;) {
+    const r = await fetch(`${SB}/rest/v1/mv_site?select=${cols}&order=symbol`, { headers: { ...H, Range: `${from}-${from + 999}`, 'Range-Unit': 'items' } });
+    if (!r.ok) throw new Error('Database ' + r.status + ': ' + (await r.text()).slice(0, 200));
+    const page = await r.json();
+    out = out.concat(page);
+    if (page.length < 1000) break;
+    from += 1000;
+  }
+  return out.map(enrich);
+}
+
+function picks() {
+  const per = new Map();
+  return ALL.filter((r) => r.verdict === 'Shortlist' && (r.mcap_cr || 0) >= 500 && !r.watch.some((w) => BAD.test(w)))
+    .sort((a, b) => b.total - a.total)
+    .filter((r) => { const k = r.industry || '?'; const c = per.get(k) || 0; if (c >= 4) return false; per.set(k, c + 1); return true; })
+    .slice(0, 30);
+}
+
+function applyFilters() {
+  const q = $('#q').value.trim().toLowerCase(), ind = $('#ind').value, ver = $('#ver').value, cap = Number($('#cap').value);
+  let base = tab === 'picks' ? picks() : ALL;
+  VIEW = base.filter((r) => (!q || (r.name || '').toLowerCase().includes(q) || r.symbol.toLowerCase().includes(q)) && (!ind || r.industry === ind) && (!ver || r.verdict === ver) && (r.mcap_cr || 0) >= cap);
+  const dir = sortDir, k = sortK;
+  VIEW.sort((a, b) => {
+    const x = a[k], y = b[k];
+    if (x === null || x === undefined) return 1; if (y === null || y === undefined) return -1;
+    return typeof x === 'string' ? dir * x.localeCompare(y) : dir * (x - y);
+  });
+  shown = 60; drawRows();
+}
+
+function scoreCell(v) {
+  const td = el('td', { class: 'hide-sm' });
+  if (v === null) { td.textContent = '—'; return td; }
+  const c = v >= 70 ? 'var(--ok)' : v >= 50 ? 'var(--warn)' : 'var(--muted)';
+  const s = el('span', { class: 'score' }, String(Math.round(v)));
+  const i = el('i'); const b = el('b'); b.style.width = Math.max(0, Math.min(100, v)) + '%'; i.append(b); i.style.color = c; s.append(i);
+  td.append(s); return td;
+}
+
+function drawRows() {
+  const tb = $('#rows'); tb.replaceChildren();
+  if (!VIEW.length) { tb.append(el('tr', {}, el('td', { colspan: 13, class: 'loading', text: 'No companies match.' }))); }
+  VIEW.slice(0, shown).forEach((r) => {
+    const tr = el('tr', { 'data-s': r.symbol });
+    tr.append(el('td', { class: 'name' }, r.name || r.symbol, el('small', { text: (r.symbol + ' · ' + (r.industry || '')) })));
+    tr.append(el('td', { class: 'l' }, el('span', { class: 'pill v-' + r.verdict.replace(/\s/g, ''), text: r.verdict })));
+    const tot = scoreCell(r.total); tot.className = ''; tr.append(tot);
+    tr.append(scoreCell(r.quality), scoreCell(r.growth), scoreCell(r.valuation));
+    tr.append(el('td', { text: fmt(r.price, r.price < 100 ? 2 : 0) }));
+    tr.append(el('td', { class: 'hide-sm', text: fmt(r.mcap_cr) }));
+    tr.append(el('td', { text: r.pe === null ? '—' : r.pe.toFixed(1) }));
+    tr.append(el('td', { class: 'hide-sm', text: pct(r.roce) }));
+    tr.append(el('td', { class: 'hide-sm', text: pct(r.sales5) }));
+    tr.append(el('td', { class: 'hide-sm', text: pct(r.profit5) }));
+    const dd = el('td', { class: 'hide-sm', text: spct(r.drawdown) }); if (r.drawdown !== null && r.drawdown <= -0.3) dd.className += ' neg'; tr.append(dd);
+    tb.append(tr);
+  });
+  $('#count').textContent = fmt(VIEW.length) + ' companies';
+  $('#more').hidden = VIEW.length <= shown;
+}
+
+/* ---------- company page ---------- */
+function brief(r) {
+  const good = [], bad = [], check = [];
+  const v = (k) => r[k];
+  const roce = v('roce'), de = v('de'), cc = v('cfo_pat'), s5 = v('sales5'), p5 = v('profit5'), p3 = v('profit3'), s3 = v('sales3');
+  const pe = v('pe'), ipe = v('ind_pe'), peg = v('peg'), price = v('price'), qs = v('q_sales_yoy'), qp = v('q_pat_yoy');
+  const dd = v('drawdown'), prom = r.promoter_now === null ? null : r.promoter_now / 100, pch = v('promoter_chg');
+  const Q = v('quality'), G = v('growth'), V = v('valuation');
+  if (roce !== null) { if (roce >= 0.20) good.push('High return on capital: ROCE ' + pct(roce) + '. The business earns well on the money put into it.'); else if (roce >= 0.15) good.push('Decent return on capital: ROCE ' + pct(roce) + '.'); else if (roce < 0.10) bad.push('Low return on capital: ROCE ' + pct(roce) + '.'); }
+  if (de !== null) { if (de <= 0.3) good.push('Little debt (debt/equity ' + de.toFixed(2) + ').'); else if (de > 1) bad.push('Heavy debt (debt/equity ' + de.toFixed(2) + ').'); }
+  if (cc !== null) { if (cc >= 0.9) good.push('Profits turn into cash: 5-year operating cash was ' + cc.toFixed(2) + '× reported profit.'); else if (cc < 0.6) bad.push('Weak cash conversion: only ' + cc.toFixed(2) + '× of profit came in as cash over 5 years.'); }
+  if (s5 !== null && p5 !== null) { if (s5 >= 0.15 && p5 >= 0.15) good.push('Strong 5-year growth: sales ' + pct(s5) + ' a year, profit ' + pct(p5) + ' a year.'); else if (s5 < 0.05) bad.push('Slow growth: sales grew ' + pct(s5) + ' a year over 5 years.'); }
+  if (p5 !== null && p5 < 0) bad.push('Profit has shrunk over 5 years (' + pct(p5) + ' a year).');
+  if (s3 !== null && s5 !== null && s3 > s5 + 0.05) good.push('Growth is speeding up: 3-year sales growth ' + pct(s3) + ' vs ' + pct(s5) + ' over 5 years.');
+  if (s3 !== null && s5 !== null && s3 < s5 - 0.07) bad.push('Growth is slowing: 3-year sales growth ' + pct(s3) + ' vs ' + pct(s5) + ' over 5 years.');
+  if (qp !== null && qp <= -0.25) { bad.push('Latest quarter profit fell ' + pct(Math.abs(qp)) + ' from a year ago' + (qs !== null ? ' while sales moved ' + spct(qs) : '') + '.'); check.push('Read the latest quarterly results and management commentary: one-off or the start of a trend?'); }
+  else if (qp !== null && qs !== null && qp >= 0.15 && qs >= 0.10) good.push('Latest quarter was strong: sales ' + spct(qs) + ', profit ' + spct(qp) + ' from a year ago.');
+  if (qs !== null && qs < 0) bad.push('Sales fell in the latest quarter (' + spct(qs) + ' from a year ago).');
+  if (prom !== null) { if (prom >= 0.5 && (pch === null || pch >= 0)) good.push('Promoters own ' + pct(prom) + ' and are not selling.'); else if (prom < 0.3 && !r.is_fin) check.push('Promoters own only ' + pct(prom) + ': check who controls the company.'); }
+  if (pch !== null && pch < -1) bad.push('Promoters sold ' + Math.abs(pch).toFixed(1) + ' points of their holding over the last year.');
+  let fairPe = null, fairPeg = null;
+  if (pe !== null && pe > 0) {
+    const eps = price ? price / pe : null;
+    if (ipe) { if (pe < ipe * 0.85) good.push('Cheaper than its industry: P/E ' + pe.toFixed(1) + ' vs ' + ipe.toFixed(1) + '.'); else if (pe > ipe * 1.5) bad.push('Expensive against its industry: P/E ' + pe.toFixed(1) + ' vs ' + ipe.toFixed(1) + '.'); if (eps) fairPe = eps * ipe; }
+    if (peg !== null) { if (peg <= 1) good.push('PEG ' + peg.toFixed(2) + ': the price is low for the profit growth.'); else if (peg > 2.5) bad.push('PEG ' + peg.toFixed(2) + ': you would pay a lot for the growth.'); }
+    if (eps && p3 !== null && p3 > 0) fairPeg = eps * p3 * 100;
+  } else if (r.eps_ttm !== null && r.eps_ttm <= 0) bad.push('Loss-making over the last 12 months.');
+  if (dd !== null && dd <= -0.35) { bad.push('The price is ' + pct(Math.abs(dd)) + ' below its 52-week high.'); check.push('Before treating the fall as a bargain, find what caused it: results, orders, regulation, promoters or the whole sector.'); }
+  r.watch.forEach((w) => { if (/bonus|new shares/.test(w)) check.push('Equity capital has grown: check NSE corporate actions for a bonus issue, or why new shares were issued.'); else if (!bad.some((b) => b.startsWith(w.split(':')[0]))) bad.push(w + '.'); });
+  if (de !== null && de > 1) check.push('Check debt maturities and interest cover in the annual report.');
+  if (cc !== null && cc < 0.6) check.push('Look at receivables and inventory: are customers paying late?');
+  check.push('Read the latest annual report: management discussion, demand outlook and related-party transactions.');
+  const priceNote = () => {
+    const t = [fairPe, fairPeg].filter((x) => x !== null && x > 0); if (!t.length || !price) return '';
+    const hi = Math.max(...t), lo = Math.min(...t);
+    const bits = '(industry-average P/E ' + (fairPe ? rs(fairPe) : '—') + ', PEG of 1 ' + (fairPeg ? rs(fairPeg) : '—') + ')';
+    if (price <= lo) return ' At ' + rs(price) + ' it trades below both reference prices ' + bits + '.';
+    if (price <= hi) return ' At ' + rs(price) + ' it sits between the reference prices ' + bits + '.';
+    return ' A more comfortable price would be nearer ' + rs(hi) + ' ' + bits + ' than today\u2019s ' + rs(price) + '.';
+  };
+  const weak = (qp !== null && qp <= -0.25) || (dd !== null && dd <= -0.35);
+  let tone = 'wait', head, why;
+  if (r.is_fin) { tone = 'none'; head = 'Not scored: lender, insurer or broker'; why = 'ROCE, debt and cash-flow tests do not suit financial companies. Judge these on asset quality, capital adequacy, return on assets and loan growth.'; }
+  else if (Q === null) { tone = 'none'; head = 'Not enough data'; why = 'Too few figures to judge.'; }
+  else if (Q >= 65 && weak) { head = 'Good business under short-term pressure: find out why before acting'; why = 'The long-run numbers are strong, but recent results or the share price say something has changed.' + priceNote(); }
+  else if (Q >= 65 && (V === null || V >= 55) && (G === null || G >= 45)) { tone = 'go'; head = 'Strong candidate: worth researching now'; why = 'Quality, growth and price all line up.' + priceNote(); }
+  else if (Q >= 65) { head = V !== null && V < 55 ? 'Quality business, price looks full: wait for a better entry' : 'Quality business, growth has slowed: watch'; why = (V !== null && V < 55 ? 'The business passes, but you would be paying up for it today.' : 'Returns are good but growth is weak.') + priceNote(); }
+  else if (Q >= 45 && G !== null && G >= 60) { head = 'Improving but not proven: keep on watch'; why = 'Growth is good, but returns, debt or cash conversion are not yet at compounder level.' + priceNote(); }
+  else if (Q >= 45) { head = 'Average business: no clear edge'; why = 'Nothing badly wrong, nothing standing out. Better candidates likely exist in the same industry.'; }
+  else { tone = 'stop'; head = 'Weak fundamentals: avoid unless something changes'; why = 'Low returns on capital, heavy debt or weak cash conversion make this a poor long-term holding.'; }
+  return { tone, head, why, good: good.slice(0, 6), bad: bad.slice(0, 6), check: [...new Set(check)].slice(0, 5) };
+}
+
+function bars(title, labels, values, opts = {}) {
+  const box = el('div', { class: 'card chart' }, el('h4', { text: title }));
+  const data = labels.map((l, i) => ({ l, v: values[i] })).filter((d) => d.l);
+  if (!data.length || data.every((d) => d.v === null)) { box.append(el('p', { class: 'muted', text: 'No figures' })); return box; }
+  const W = 360, Hh = 150, m = { t: 16, b: 22 }, bw = W / data.length;
+  const vals = data.map((d) => d.v).filter((x) => x !== null);
+  const max = Math.max(0, ...vals), min = Math.min(0, ...vals), span = max - min || 1;
+  const y = (v) => m.t + (max - v) / span * (Hh - m.t - m.b);
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', title + ': ' + data.map((d) => d.l + ' ' + (d.v === null ? 'n/a' : d.v)).join(', '));
+  const mk = (tag, a) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
+  mk('line', { x1: 0, x2: W, y1: y(0), y2: y(0), stroke: 'var(--line)' });
+  data.forEach((d, i) => {
+    const x = i * bw + bw * 0.18, w = bw * 0.64;
+    if (d.v !== null) {
+      mk('rect', { x, width: w, y: Math.min(y(d.v), y(0)), height: Math.max(1, Math.abs(y(d.v) - y(0))), rx: 2, fill: d.v < 0 ? 'var(--bad)' : (i === data.length - 1 ? 'var(--bar)' : 'var(--bar2)') });
+      const t = mk('text', { x: x + w / 2, y: d.v >= 0 ? y(d.v) - 4 : y(d.v) + 11, 'text-anchor': 'middle', class: 'val' }); t.textContent = opts.fmt ? opts.fmt(d.v) : fmt(d.v);
+    }
+    if (data.length <= 8 || i % 2 === data.length % 2 - 1 || i === data.length - 1) { const t = mk('text', { x: x + w / 2, y: Hh - 6, 'text-anchor': 'middle', class: 'lab' }); t.textContent = d.l.replace(/^(\w{3}) (\d{2})(\d{2})$/, '$1 $3'); }
+  });
+  box.append(svg); return box;
+}
+
+async function showCompany(sym) {
+  const r = ALL.find((x) => x.symbol === sym);
+  const box = $('#co'); box.replaceChildren();
+  if (!r) { box.append(el('p', { class: 'muted', text: 'Pick a company from the list or search above.' })); return; }
+  document.title = (r.name || r.symbol) + ' · India Stock Watchlist';
+  const head = el('div', { class: 'co-head' }, el('h2', { text: r.name || r.symbol }), el('span', { class: 'px', text: rs(r.price) }));
+  if (r.chg_1d !== null) head.append(el('span', { class: r.chg_1d >= 0 ? 'pos' : 'neg', text: spct(r.chg_1d, 2) + ' on the day' }));
+  head.append(el('span', { class: 'pill v-' + r.verdict.replace(/\s/g, ''), text: r.verdict + (r.total !== null ? ' · ' + Math.round(r.total) : '') }));
+  head.append(el('span', { class: 'muted', text: r.symbol + ' · ' + (r.industry || '') + (r.price_date ? ' · close ' + r.price_date : '') }));
+  box.append(head);
+  const b = brief(r);
+  const bc = el('div', { class: 'card brief t-' + b.tone }, el('h3', { text: b.head }), el('p', { text: b.why }));
+  const cols = el('div', { class: 'cols' });
+  const list = (t, items, cls) => { if (!items.length) return; const u = el('ul', { class: cls }); items.forEach((x) => u.append(el('li', { text: x }))); cols.append(el('div', {}, el('h4', { text: t }), u)); };
+  list('In its favour', b.good, 'good'); list('Against it', b.bad, 'badl'); list('Check before deciding', b.check, '');
+  bc.append(cols, el('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12px', text: 'Worked out by fixed rules from the figures on this page: a research direction, not a buy or sell call.' }));
+  box.append(bc);
+  const kv = el('div', { class: 'kv' });
+  const add = (k, val) => kv.append(el('div', {}, el('span', { text: k }), el('b', { text: val })));
+  add('Market cap', '₹' + fmt(r.mcap_cr) + ' Cr'); add('P/E', r.pe === null ? '—' : r.pe.toFixed(1)); add('Industry P/E', r.ind_pe === null ? '—' : r.ind_pe.toFixed(1));
+  add('PEG (3y)', r.peg === null ? '—' : r.peg.toFixed(2)); add('ROCE', pct(r.roce)); add('Debt / equity', r.de === null ? '—' : r.de.toFixed(2));
+  add('Cash ÷ profit (5y)', r.cfo_pat === null ? '—' : r.cfo_pat.toFixed(2)); add('Sales growth 5y / 3y', pct(r.sales5) + ' / ' + pct(r.sales3));
+  add('Profit growth 5y / 3y', pct(r.profit5) + ' / ' + pct(r.profit3)); add('Promoters', r.promoter_now === null ? '—' : r.promoter_now.toFixed(1) + '% (' + (r.promoter_chg === null ? '—' : (r.promoter_chg >= 0 ? '+' : '') + r.promoter_chg.toFixed(2)) + ' pts)');
+  add('1-year return', spct(r.ret_1y)); add('Latest quarter', 'sales ' + spct(r.q_sales_yoy) + ', profit ' + spct(r.q_pat_yoy));
+  const kc = el('div', { class: 'card' }, kv);
+  if (r.high52 && r.low52 && r.price) {
+    const p = Math.max(0, Math.min(100, (r.price - r.low52) / (r.high52 - r.low52 || 1) * 100));
+    const rg = el('div', { class: 'range' }); const mark = el('b'); mark.style.left = p + '%'; rg.append(mark);
+    kc.append(el('div', { style: 'margin-top:12px;font-size:12px', class: 'muted' }, '52-week range ' + rs(r.low52) + ' – ' + rs(r.high52) + ' (' + spct(r.drawdown) + ' from high)', rg));
+  }
+  kc.append(el('p', { class: 'muted', style: 'margin:10px 0 0;font-size:12px' }, 'Financials: ' + (r.basis || '') + ', read ' + (r.read_on || '') + ' · ', el('a', { href: 'https://www.screener.in/company/' + encodeURIComponent(r.symbol) + '/' + (r.basis === 'standalone' ? '' : 'consolidated/'), target: '_blank', rel: 'noopener', text: 'Screener page' })));
+  box.append(el('div', { style: 'height:14px' }), kc, el('div', { style: 'height:14px' }));
+  const q = (s) => (s ? s.split(',').map(num) : []);
+  const ql = r.q_labels ? r.q_labels.split(',') : [];
+  const g = el('div', { class: 'grid' });
+  g.append(bars('Quarterly sales (₹ Cr)', ql, q(r.q_sales)), bars('Quarterly net profit (₹ Cr)', ql, q(r.q_pat)), bars('Quarterly operating margin %', ql, q(r.q_opm), { fmt: (v) => v + '%' }));
+  box.append(g);
+  const yg = el('div', { class: 'grid', style: 'margin-top:14px' }, el('div', { class: 'card loading', text: 'Loading yearly figures…' }));
+  box.append(yg);
+  try {
+    const res = await fetch(`${SB}/rest/v1/rpc/company_years`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ sym }) });
+    const ys = (await res.json()).filter((y) => y.period_label && !/TTM/i.test(y.period_label)).slice(-10);
+    const L = ys.map((y) => y.period_label), col = (k) => ys.map((y) => num(y[k]));
+    yg.replaceChildren(bars('Yearly sales (₹ Cr)', L, col('sales')), bars('Yearly net profit (₹ Cr)', L, col('pat')), bars('Cash from operations (₹ Cr)', L, col('cfo')),
+      bars('ROCE %', L, col('roce'), { fmt: (v) => v + '%' }), bars('Debtor days', L, col('debtor')), bars('EPS (₹)', L, col('eps'), { fmt: (v) => fmt(v, 1) }));
+  } catch (e) { yg.replaceChildren(el('div', { class: 'card err', text: 'Could not load yearly figures.' })); }
+}
+
+/* ---------- navigation ---------- */
+function setTab(t, push = true) {
+  tab = t;
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  $('#tab-list').hidden = t === 'co'; $('#tab-co').hidden = t !== 'co'; $('#picks-note').hidden = t !== 'picks';
+  if (t !== 'co') { document.title = 'India Stock Watchlist'; applyFilters(); if (push) history.replaceState(null, '', '#' + t); }
+}
+function openCo(sym) { setTab('co', false); history.replaceState(null, '', '#c/' + encodeURIComponent(sym)); showCompany(sym); window.scrollTo(0, 0); }
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('c/')) openCo(h.slice(2)); else setTab(h === 'all' ? 'all' : 'picks', false);
+}
+
+document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => (b.dataset.tab === 'co' ? openCo((ALL.find((x) => location.hash.includes(x.symbol)) || picks()[0] || ALL[0]).symbol) : setTab(b.dataset.tab))));
+['#q', '#ind', '#ver', '#cap'].forEach((s) => $(s).addEventListener(s === '#q' ? 'input' : 'change', applyFilters));
+document.querySelectorAll('th[data-k]').forEach((th) => th.addEventListener('click', () => { const k = th.dataset.k; sortDir = sortK === k ? -sortDir : (['name', 'verdict'].includes(k) ? 1 : -1); sortK = k; applyFilters(); }));
+$('#rows').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-s]'); if (tr) openCo(tr.dataset.s); });
+$('#more button').addEventListener('click', () => { shown += 100; drawRows(); });
+$('#back').addEventListener('click', () => setTab('picks'));
+$('#coq').addEventListener('change', (e) => { const v = e.target.value.trim().toLowerCase(); const r = ALL.find((x) => x.symbol.toLowerCase() === v || (x.name || '').toLowerCase() === v) || ALL.find((x) => (x.name || '').toLowerCase().includes(v)); if (r) { e.target.value = ''; openCo(r.symbol); } });
+window.addEventListener('hashchange', route);
+
+(async () => {
+  try {
+    ALL = await loadAll();
+    const inds = [...new Set(ALL.map((r) => r.industry).filter(Boolean))].sort();
+    $('#ind').append(...inds.map((i) => new Option(i, i)));
+    $('#conames').append(...ALL.map((r) => new Option(r.name || r.symbol, r.symbol)));
+    const pd = ALL.map((r) => r.price_date).filter(Boolean).sort().pop();
+    const rd = ALL.map((r) => r.read_on).filter(Boolean).sort().pop();
+    $('#fresh').textContent = fmt(ALL.length) + ' NSE companies · prices: NSE close ' + (pd || '—') + ' · financials read ' + (rd || '—');
+    route();
+  } catch (e) {
+    $('#fresh').textContent = 'Could not load data';
+    $('#rows').replaceChildren(el('tr', {}, el('td', { colspan: 13, class: 'err', text: String(e.message || e) })));
+  }
+})();
+</script>
+</body>
+</html>
