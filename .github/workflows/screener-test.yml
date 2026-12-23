@@ -1,0 +1,16 @@
+name: screener-test
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/screener-test.yml']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch a few Screener pages
+        run: |
+          for s in TCS POLYCAB HAL BEL INFY; do
+            code=$(curl -s -o page.html -w "%{http_code}" -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36" "https://www.screener.in/company/$s/consolidated/")
+            echo "$s http=$code bytes=$(wc -c < page.html) ratios_section=$(grep -c 'id=\"ratios\"' page.html) roce_row=$(grep -c 'ROCE %' page.html)"
+            sleep 3
+          done
